@@ -650,6 +650,16 @@ const PODCASTS = [
   { id: 3, title: 'دعاءٌ وطني', desc: 'همسة أخيرة لأبطال الوطن', duration: '3:10', seconds: 190, audioUrl: 'pi.mp3' }
 ];
 
+  const PODCAST_CACHE = {};
+PODCASTS.forEach(ep => {
+  if (ep.audioUrl) {
+    const a = new Audio();
+    a.preload = 'auto';
+    a.src = ep.audioUrl;
+    PODCAST_CACHE[ep.id] = a;
+  }
+});
+
 
 const LEADER_NAME = 'أ/ رانية جمبي ';
 const PRINCIPAL_NAME = 'د/ ريم صديق';
@@ -947,7 +957,8 @@ function togglePodcast(id) {
   if (STATE.playingId === id) { stopAudio(); renderPodcasts(); return; }
   stopAudio(); STATE.playingId = id; renderPodcasts();
   if (ep.audioUrl) {
-    const a = new Audio(ep.audioUrl);
+   const a = PODCAST_CACHE[id] || new Audio(ep.audioUrl);
+a.currentTime = 0;
     STATE.audioEl = a;
     a.play().catch(() => showToast('تعذر تشغيل الرابط الصوتي', '⚠️'));
     a.ontimeupdate = () => { const b = document.getElementById('pbar-' + id); if (b && a.duration) b.style.width = ((a.currentTime / a.duration) * 100) + '%'; };
